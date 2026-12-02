@@ -167,7 +167,7 @@ services:
   #     - "9090:9090" # (Optional) Metrics and Health checks
   #     - "3000:3000"
   #   environment:
-  #     - TARGET=${ANUBIS_BACKEND:?ANUBIS_BACKEND is required}:${ANUBIS_BACKEND_PORT:?ANUBIS_BACKEND_PORT is required}
+  #     - TARGET=http://${ANUBIS_BACKEND:?ANUBIS_BACKEND is required}:${ANUBIS_BACKEND_PORT:?ANUBIS_BACKEND_PORT is required}
   #     - BIND=:3000
   #     - POLICY_FNAME=/anubis-policy.yaml
   #   volumes:
