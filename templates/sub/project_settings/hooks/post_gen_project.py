@@ -291,7 +291,23 @@ def patch_backend_dockerfile(context: OrderedDict, *args: tuple, **kwargs: dict)
         )
         content = content.replace(bind, bind + ssh, 1)
 
-    required = ("apt-get update", "--mount=type=ssh")
+    # Override the base image zope.ini to drop the translogger access log.
+    if "COPY zope.ini" not in content:
+        marker = "# Compile translation files"
+        copy_block = (
+            "# Use the project zope.ini (no access log via translogger)\n"
+            "COPY zope.ini /app/etc/zope.ini\n\n"
+        )
+        if marker not in content:
+            msg = (
+                "Unable to patch backend/Dockerfile: cannot find the "
+                "'# Compile translation files' marker. "
+                "Review templates/sub/project_settings/hooks/post_gen_project.py."
+            )
+            raise RuntimeError(msg)
+        content = content.replace(marker, copy_block + marker, 1)
+
+    required = ("apt-get update", "--mount=type=ssh", "COPY zope.ini")
     if not all(item in content for item in required):
         msg = (
             "Unable to patch backend/Dockerfile: upstream layout changed. "
