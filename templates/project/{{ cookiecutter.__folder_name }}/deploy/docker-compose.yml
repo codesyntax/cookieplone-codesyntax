@@ -44,6 +44,7 @@ services:
     image: caddy
     environment:
       - SERVER_DOMAIN=${SERVER_DOMAIN:?SERVER_DOMAIN is required}
+      - SERVER_DOMAIN_REDIRECT=${SERVER_DOMAIN_REDIRECT:?SERVER_DOMAIN_REDIRECT is required}
       - CADDY_BACKEND=${CADDY_BACKEND:?CADDY_BACKEND is required}
       - CADDY_BACKEND_PORT=${CADDY_BACKEND_PORT:?CADDY_BACKEND_PORT is required}
     ports:

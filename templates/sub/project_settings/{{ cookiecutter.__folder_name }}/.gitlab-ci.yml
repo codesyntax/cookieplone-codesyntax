@@ -86,7 +86,10 @@ check-configuration:
     - >
       CADDY_PASSWORD_HASH='$2a$14$Hz4Ki0sSjG1zFRPnln1Li.PL9TW.QNGUQ8N./g5dq4/65W3fofVF6';
       sed "s|XXXXXXXXXXX|$CADDY_PASSWORD_HASH|g" ./conf/Caddyfile |
-      docker run --rm -i caddy:2-alpine caddy validate --adapter caddyfile --config -
+      docker run --rm -i
+      -e SERVER_DOMAIN={{ cookiecutter.hostname }}
+      -e SERVER_DOMAIN_REDIRECT={{ cookiecutter.hostname[4:] if cookiecutter.hostname.startswith('www.') else 'www.' ~ cookiecutter.hostname }}
+      caddy:2-alpine caddy validate --adapter caddyfile --config -
 
     # test nginx
     - >

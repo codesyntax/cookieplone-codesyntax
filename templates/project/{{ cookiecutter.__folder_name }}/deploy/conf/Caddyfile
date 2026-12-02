@@ -45,12 +45,12 @@
 
 }
 
-# Adjust to remove the www or put it
-# www.{$SERVER_DOMAIN}:443 {
-#
-#     tls certs@codesyntax.com {
-#         protocols tls1.2 tls1.3
-#     }
-#
-#     redir https://{$SERVER_DOMAIN}{uri}
-# }
+# Redirect the alternate hostname (for example the bare domain) to SERVER_DOMAIN.
+{$SERVER_DOMAIN_REDIRECT}:443 {
+
+    tls certs@codesyntax.com {
+        protocols tls1.2 tls1.3
+    }
+
+    redir https://{$SERVER_DOMAIN}{uri}
+}
