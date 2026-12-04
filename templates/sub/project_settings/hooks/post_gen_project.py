@@ -49,9 +49,15 @@ steps = [
     "changelog",
     "version",
     "repository",
+    "update_deploy_env",
     "release_backend",
     "release_frontend",
 ]
+
+[repository.release.registry.update_deploy_env]
+title = "Update deploy .env version"
+function = "local_step"
+args = { entrypoint = "deploy.scripts.repoplone_hooks:update_deploy_env" }
 """
     path.write_text(content)
 
@@ -108,7 +114,21 @@ def set_initial_calver_version(context: OrderedDict, *args: tuple, **kwargs: dic
         # Do not overwrite a version that was already released or managed.
         return
 
-    version_path.write_text(date.today().strftime("%Y%m%d") + ".0\n")
+    new_version = date.today().strftime("%Y%m%d") + ".0"
+    version_path.write_text(f"{new_version}\n")
+
+    # Keep the deploy environment in sync with the seeded version so plain
+    # `docker compose` commands work before the first release.
+    env_path = Path("deploy") / ".env"
+    if env_path.is_file():
+        lines = env_path.read_text().splitlines()
+        for index, line in enumerate(lines):
+            if line.startswith("VERSION="):
+                lines[index] = f"VERSION={new_version}"
+                break
+        else:
+            lines.insert(0, f"VERSION={new_version}")
+        env_path.write_text("\n".join(lines) + "\n")
 
 
 def modify_pyprojecttoml_dependency(context: OrderedDict, *args: tuple, **kwargs: dict):
