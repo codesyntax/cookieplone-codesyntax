@@ -121,6 +121,8 @@ check-backend:
 check-frontend:
   stage: check
   image: node:${NODE_VERSION}-alpine
+  tags:
+    - volto
   rules: !reference [.rules-frontend, rules]
   before_script:
     - apk add --no-cache make bash python3 ncurses openssh-client-common git jq curl
@@ -161,6 +163,8 @@ test-backend:
 test-frontend:
   stage: check
   image: node:${NODE_VERSION}-alpine
+  tags:
+    - volto
   needs:
     - job: check-frontend
       optional: true
@@ -259,6 +263,8 @@ build-frontend:
   stage: build
   services:
     - docker:29-dind
+  tags:
+    - volto
   needs:
     - job: test-frontend
       optional: true
