@@ -47,12 +47,14 @@ services:
       - SERVER_DOMAIN_REDIRECT=${SERVER_DOMAIN_REDIRECT:?SERVER_DOMAIN_REDIRECT is required}
       - CADDY_BACKEND=${CADDY_BACKEND:?CADDY_BACKEND is required}
       - CADDY_BACKEND_PORT=${CADDY_BACKEND_PORT:?CADDY_BACKEND_PORT is required}
+      - MAINTENANCE_MODE=${MAINTENANCE_MODE:-0}
     ports:
       - 80:80
       - 443:443
       - 443:443/udp
     volumes:
       - ./conf/Caddyfile:/etc/caddy/Caddyfile
+      - ./conf/maintenance.html:/srv/maintenance.html:ro
       - caddy_data:/data
       - caddy_config:/config
 

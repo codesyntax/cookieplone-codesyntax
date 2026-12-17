@@ -199,6 +199,28 @@ restart: ## Restart all services
 restart-caddy: ## Restart caddy
 	docker compose up -d --force-recreate caddy
 
+.PHONY: maintenance-on
+maintenance-on: ## Enable maintenance mode (serve static maintenance page)
+	@if grep -q '^MAINTENANCE_MODE=' .env; then \
+		sed -i 's/^MAINTENANCE_MODE=.*/MAINTENANCE_MODE=1/' .env; \
+	else \
+		echo 'MAINTENANCE_MODE=1' >> .env; \
+	fi
+	@$(MAKE) restart-caddy
+
+.PHONY: maintenance-off
+maintenance-off: ## Disable maintenance mode
+	@if grep -q '^MAINTENANCE_MODE=' .env; then \
+		sed -i 's/^MAINTENANCE_MODE=.*/MAINTENANCE_MODE=0/' .env; \
+	else \
+		echo 'MAINTENANCE_MODE=0' >> .env; \
+	fi
+	@$(MAKE) restart-caddy
+
+.PHONY: maintenance-status
+maintenance-status: ## Show maintenance mode status
+	@grep '^MAINTENANCE_MODE=' .env || echo 'MAINTENANCE_MODE=0'
+
 .PHONY: restart-nginx
 restart-nginx: ## Restart nginx
 	docker compose up -d --force-recreate nginx

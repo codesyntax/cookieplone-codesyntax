@@ -16,18 +16,35 @@
     # }
 
 
-    {%- if cookiecutter.feature_headless %}
-    # Generate password running the following command:
-    # docker run --rm -it caddy caddy hash-password admin
-    basic_auth /api* {
-        admin XXXXXXXXXXX
-    }
-    {%- endif %}
+    # Maintenance mode, enabled with MAINTENANCE_MODE=1 (or true) in deploy/.env
+    @maintenance `{env.MAINTENANCE_MODE} == "1" || {env.MAINTENANCE_MODE} == "true"`
 
-    # Set the backend server URL
-    reverse_proxy * http://{$CADDY_BACKEND}:{$CADDY_BACKEND_PORT} {
-        header_up Host {http.request.host}
-        header_up X-Real-IP {client_ip}
+    route {
+        handle @maintenance {
+            error 503
+        }
+
+        # Set the backend server URL
+        handle {
+            {%- if cookiecutter.feature_headless %}
+            # Generate password running the following command:
+            # docker run --rm -it caddy caddy hash-password admin
+            basic_auth /api* {
+                admin XXXXXXXXXXX
+            }
+            {%- endif %}
+
+            reverse_proxy * http://{$CADDY_BACKEND}:{$CADDY_BACKEND_PORT} {
+                header_up Host {http.request.host}
+                header_up X-Real-IP {client_ip}
+            }
+        }
+    }
+
+    handle_errors 503 {
+        root * /srv
+        rewrite * /maintenance.html
+        file_server
     }
 
     # Logging (optional)
