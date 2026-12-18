@@ -113,7 +113,7 @@ services:
   zeo:
     container_name: zeo
     restart: unless-stopped
-    image: plone/plone-zeo:6.0.0
+    image: plone/plone-zeo:plone-6.2
     volumes:
       - ./data/zeo:/data
     environment:
